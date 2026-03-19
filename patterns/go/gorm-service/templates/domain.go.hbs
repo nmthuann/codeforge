@@ -1,0 +1,50 @@
+package domain
+
+import (
+	"context"
+	"time"
+)
+
+// {{service_pascal}} is the core domain model.
+type {{service_pascal}} struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	// TODO: Add domain fields
+}
+
+// New{{service_pascal}} creates a new {{service_pascal}} with a generated ID.
+func New{{service_pascal}}() *{{service_pascal}} {
+	now := time.Now().UTC()
+	return &{{service_pascal}}{
+		ID:        newID(),
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+}
+
+// {{service_pascal}}Repository defines the data access contract (port).
+type {{service_pascal}}Repository interface {
+	FindByID(ctx context.Context, id string) (*{{service_pascal}}, error)
+	FindAll(ctx context.Context, limit, offset int) ([]*{{service_pascal}}, error)
+	Save(ctx context.Context, entity *{{service_pascal}}) error
+	Update(ctx context.Context, entity *{{service_pascal}}) error
+	Delete(ctx context.Context, id string) error
+}
+
+// ErrNotFound is returned when an entity does not exist.
+var ErrNotFound = &NotFoundError{}
+
+type NotFoundError struct{ ID string }
+
+func (e *NotFoundError) Error() string {
+	return "{{service_snake}}: not found: " + e.ID
+}
+
+// ── internal helpers ──────────────────────────────────────────
+
+import "github.com/google/uuid"  // or use crypto/rand
+
+func newID() string {
+	return uuid.NewString()
+}

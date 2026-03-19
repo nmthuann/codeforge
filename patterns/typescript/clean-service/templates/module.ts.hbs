@@ -1,0 +1,30 @@
+// ── Module: {{entity_pascal}}Module ───────────────────────────────────────────
+// Responsibility: Wire dependencies — repository → use-cases → controller → routes
+// Import this in app.ts: app.use("/{{module_kebab}}", {{entity_pascal}}Module.router)
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { Router } from "express";
+import { InMemory{{entity_pascal}}Repository } from "./infrastructure/{{entity_kebab}}.repository.impl.js";
+import { Create{{entity_pascal}}UseCase } from "./application/use-cases/create-{{entity_kebab}}.use-case.js";
+import { Get{{entity_pascal}}UseCase } from "./application/use-cases/get-{{entity_kebab}}.use-case.js";
+import { List{{entity_pascal}}sUseCase } from "./application/use-cases/list-{{entity_kebab}}s.use-case.js";
+import { {{entity_pascal}}Controller } from "./interfaces/http/{{entity_kebab}}.controller.js";
+import { create{{entity_pascal}}Router } from "./interfaces/http/{{entity_kebab}}.routes.js";
+
+function build{{entity_pascal}}Module(): { router: Router } {
+  // Infrastructure
+  const repository = new InMemory{{entity_pascal}}Repository();
+
+  // Use-cases
+  const create{{entity_pascal}} = new Create{{entity_pascal}}UseCase(repository);
+  const get{{entity_pascal}} = new Get{{entity_pascal}}UseCase(repository);
+  const list{{entity_pascal}}s = new List{{entity_pascal}}sUseCase(repository);
+
+  // Controller + Router
+  const controller = new {{entity_pascal}}Controller(create{{entity_pascal}}, get{{entity_pascal}}, list{{entity_pascal}}s);
+  const router = create{{entity_pascal}}Router(controller);
+
+  return { router };
+}
+
+export const {{entity_pascal}}Module = build{{entity_pascal}}Module();

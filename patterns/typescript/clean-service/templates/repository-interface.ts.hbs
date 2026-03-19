@@ -1,0 +1,20 @@
+// ── Repository Interface: I{{entity_pascal}}Repository ──────────────────────
+// Layer: Domain (Port)
+// Responsibility: Define data access contract — no implementation detail
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { {{entity_pascal}} } from "./{{entity_kebab}}.entity.js";
+
+export interface FindOptions {
+  limit?: number;
+  offset?: number;
+}
+
+export interface I{{entity_pascal}}Repository {
+  findById(id: string): Promise<{{entity_pascal}} | null>;
+  findAll(options?: FindOptions): Promise<{{entity_pascal}}[]>;
+  save(entity: {{entity_pascal}}): Promise<void>;
+  update(entity: {{entity_pascal}}): Promise<void>;
+  delete(id: string): Promise<void>;
+  exists(id: string): Promise<boolean>;
+}

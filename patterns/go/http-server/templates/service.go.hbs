@@ -1,0 +1,55 @@
+package service
+
+import (
+	"context"
+	"fmt"
+
+	"{{module}}/internal/{{service_snake}}/domain"
+)
+
+// {{service_pascal}}Service orchestrates business logic for {{service_pascal}}.
+type {{service_pascal}}Service struct {
+	repo domain.{{service_pascal}}Repository
+}
+
+func New{{service_pascal}}Service(repo domain.{{service_pascal}}Repository) *{{service_pascal}}Service {
+	return &{{service_pascal}}Service{repo: repo}
+}
+
+// Create{{service_pascal}} creates a new {{service_pascal}} entity.
+func (s *{{service_pascal}}Service) Create(ctx context.Context) (*domain.{{service_pascal}}, error) {
+	entity := domain.New{{service_pascal}}()
+	if err := s.repo.Save(ctx, entity); err != nil {
+		return nil, fmt.Errorf("create {{service_snake}}: %w", err)
+	}
+	return entity, nil
+}
+
+// GetByID retrieves a {{service_pascal}} by ID.
+func (s *{{service_pascal}}Service) GetByID(ctx context.Context, id string) (*domain.{{service_pascal}}, error) {
+	entity, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("get {{service_snake}}: %w", err)
+	}
+	return entity, nil
+}
+
+// List returns paginated {{service_pascal}} entities.
+func (s *{{service_pascal}}Service) List(ctx context.Context, limit, offset int) ([]*domain.{{service_pascal}}, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	entities, err := s.repo.FindAll(ctx, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("list {{service_snake}}s: %w", err)
+	}
+	return entities, nil
+}
+
+// Delete removes a {{service_pascal}} by ID.
+func (s *{{service_pascal}}Service) Delete(ctx context.Context, id string) error {
+	if err := s.repo.Delete(ctx, id); err != nil {
+		return fmt.Errorf("delete {{service_snake}}: %w", err)
+	}
+	return nil
+}

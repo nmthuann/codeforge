@@ -1,0 +1,53 @@
+// ── HTTP Controller: {{entity_pascal}}Controller ──────────────────────────────
+// Layer: Interfaces / HTTP
+// Responsibility: Handle HTTP requests, delegate to use-cases, return responses
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { Request, Response, NextFunction } from "express";
+import { Create{{entity_pascal}}UseCase } from "../../application/use-cases/create-{{entity_kebab}}.use-case.js";
+import { Get{{entity_pascal}}UseCase, {{entity_pascal}}NotFoundError } from "../../application/use-cases/get-{{entity_kebab}}.use-case.js";
+import { List{{entity_pascal}}sUseCase } from "../../application/use-cases/list-{{entity_kebab}}s.use-case.js";
+
+export class {{entity_pascal}}Controller {
+  constructor(
+    private readonly create{{entity_pascal}}: Create{{entity_pascal}}UseCase,
+    private readonly get{{entity_pascal}}: Get{{entity_pascal}}UseCase,
+    private readonly list{{entity_pascal}}s: List{{entity_pascal}}sUseCase
+  ) {}
+
+  // POST /{{module_kebab}}
+  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await this.create{{entity_pascal}}.execute(req.body);
+      res.status(201).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  // GET /{{module_kebab}}/:id
+  async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const entity = await this.get{{entity_pascal}}.execute({ id: req.params.id });
+      res.json({ data: entity.toJSON() });
+    } catch (err) {
+      if (err instanceof {{entity_pascal}}NotFoundError) {
+        res.status(404).json({ error: err.message });
+        return;
+      }
+      next(err);
+    }
+  }
+
+  // GET /{{module_kebab}}
+  async list(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const result = await this.list{{entity_pascal}}s.execute({ limit, offset });
+      res.json({ data: result.items.map((e) => e.toJSON()), total: result.total });
+    } catch (err) {
+      next(err);
+    }
+  }
+}

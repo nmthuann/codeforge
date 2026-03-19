@@ -1,0 +1,27 @@
+// ── Module: {{entity_pascal}}Module (Prisma) ──────────────────────────────────
+// Wires PrismaClient → Repository → Use-cases → Controller → Router
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { Router } from "express";
+import { PrismaClient } from "@prisma/client";
+import { {{entity_pascal}}PrismaRepository } from "./infrastructure/{{entity_kebab}}.prisma-repository.js";
+import { Create{{entity_pascal}}UseCase } from "./application/use-cases/create-{{entity_kebab}}.use-case.js";
+import { Get{{entity_pascal}}UseCase } from "./application/use-cases/get-{{entity_kebab}}.use-case.js";
+import { {{entity_pascal}}Controller } from "./interfaces/http/{{entity_kebab}}.controller.js";
+import { create{{entity_pascal}}Router } from "./interfaces/http/{{entity_kebab}}.routes.js";
+
+// Shared Prisma client (pass yours in for connection reuse)
+const prisma = new PrismaClient();
+
+function build{{entity_pascal}}Module(client: PrismaClient = prisma): { router: Router } {
+  const repository = new {{entity_pascal}}PrismaRepository(client);
+  const create{{entity_pascal}} = new Create{{entity_pascal}}UseCase(repository);
+  const get{{entity_pascal}} = new Get{{entity_pascal}}UseCase(repository);
+
+  const controller = new {{entity_pascal}}Controller(create{{entity_pascal}}, get{{entity_pascal}});
+  const router = create{{entity_pascal}}Router(controller);
+
+  return { router };
+}
+
+export const {{entity_pascal}}Module = build{{entity_pascal}}Module();

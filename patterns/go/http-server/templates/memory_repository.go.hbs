@@ -1,0 +1,73 @@
+package repository
+
+import (
+	"context"
+	"sync"
+
+	"{{module}}/internal/{{service_snake}}/domain"
+)
+
+// Memory{{service_pascal}}Repository is a thread-safe in-memory implementation.
+// Swap this for a real DB adapter (Postgres, MongoDB, etc.) without changing
+// the service layer — the domain interface is the boundary.
+type Memory{{service_pascal}}Repository struct {
+	mu    sync.RWMutex
+	store map[string]*domain.{{service_pascal}}
+}
+
+func NewMemory{{service_pascal}}Repository() *Memory{{service_pascal}}Repository {
+	return &Memory{{service_pascal}}Repository{
+		store: make(map[string]*domain.{{service_pascal}}),
+	}
+}
+
+func (r *Memory{{service_pascal}}Repository) FindByID(ctx context.Context, id string) (*domain.{{service_pascal}}, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	entity, ok := r.store[id]
+	if !ok {
+		return nil, &domain.NotFoundError{ID: id}
+	}
+	return entity, nil
+}
+
+func (r *Memory{{service_pascal}}Repository) FindAll(ctx context.Context, limit, offset int) ([]*domain.{{service_pascal}}, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	all := make([]*domain.{{service_pascal}}, 0, len(r.store))
+	for _, v := range r.store {
+		all = append(all, v)
+	}
+	if offset >= len(all) {
+		return []*domain.{{service_pascal}}{}, nil
+	}
+	end := offset + limit
+	if end > len(all) {
+		end = len(all)
+	}
+	return all[offset:end], nil
+}
+
+func (r *Memory{{service_pascal}}Repository) Save(ctx context.Context, entity *domain.{{service_pascal}}) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.store[entity.ID] = entity
+	return nil
+}
+
+func (r *Memory{{service_pascal}}Repository) Update(ctx context.Context, entity *domain.{{service_pascal}}) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.store[entity.ID]; !ok {
+		return &domain.NotFoundError{ID: entity.ID}
+	}
+	r.store[entity.ID] = entity
+	return nil
+}
+
+func (r *Memory{{service_pascal}}Repository) Delete(ctx context.Context, id string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.store, id)
+	return nil
+}

@@ -1,0 +1,40 @@
+"""
+Repository interface (port) for {{entity_pascal}}.
+Layer: Domain — defines the contract; infrastructure implements it.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from typing import Optional
+
+from .models import {{entity_pascal}}
+
+
+class {{entity_pascal}}NotFoundError(Exception):
+    def __init__(self, id: str) -> None:
+        super().__init__(f"{{entity_pascal}} not found: {id}")
+        self.id = id
+
+
+class I{{entity_pascal}}Repository(ABC):
+    """Abstract repository contract for {{entity_pascal}} persistence."""
+
+    @abstractmethod
+    async def find_by_id(self, id: str) -> Optional[{{entity_pascal}}]:
+        ...
+
+    @abstractmethod
+    async def find_all(self, limit: int = 20, offset: int = 0) -> list[{{entity_pascal}}]:
+        ...
+
+    @abstractmethod
+    async def save(self, entity: {{entity_pascal}}) -> None:
+        ...
+
+    @abstractmethod
+    async def update(self, entity: {{entity_pascal}}) -> None:
+        ...
+
+    @abstractmethod
+    async def delete(self, id: str) -> None:
+        ...

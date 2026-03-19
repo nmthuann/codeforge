@@ -1,0 +1,71 @@
+// ── Prisma Repository: {{entity_pascal}}PrismaRepository ─────────────────────
+// Layer: Infrastructure (Adapter)
+// Replaces the in-memory stub with a real Prisma ORM implementation
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { PrismaClient, {{entity_pascal}} as Prisma{{entity_pascal}} } from "@prisma/client";
+import { {{entity_pascal}} } from "../domain/{{entity_kebab}}.entity.js";
+import { I{{entity_pascal}}Repository, FindOptions } from "../domain/{{entity_kebab}}.repository.js";
+
+export class {{entity_pascal}}PrismaRepository implements I{{entity_pascal}}Repository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  // ── Map Prisma model → Domain entity ──────────────────────
+
+  private toDomain(row: Prisma{{entity_pascal}}): {{entity_pascal}} {
+    return {{entity_pascal}}.reconstitute({
+      id: row.id,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      // TODO: map additional Prisma fields to domain props
+    });
+  }
+
+  // ── Repository contract ───────────────────────────────────
+
+  async findById(id: string): Promise<{{entity_pascal}} | null> {
+    const row = await this.prisma.{{entity_camel}}.findUnique({ where: { id } });
+    return row ? this.toDomain(row) : null;
+  }
+
+  async findAll(options: FindOptions = {}): Promise<{{entity_pascal}}[]> {
+    const rows = await this.prisma.{{entity_camel}}.findMany({
+      skip: options.offset ?? 0,
+      take: options.limit ?? 20,
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map((r) => this.toDomain(r));
+  }
+
+  async save(entity: {{entity_pascal}}): Promise<void> {
+    const data = entity.toJSON();
+    await this.prisma.{{entity_camel}}.create({
+      data: {
+        id: data.id,
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+        // TODO: map additional domain props to Prisma fields
+      },
+    });
+  }
+
+  async update(entity: {{entity_pascal}}): Promise<void> {
+    const data = entity.toJSON();
+    await this.prisma.{{entity_camel}}.update({
+      where: { id: data.id },
+      data: {
+        updatedAt: data.updatedAt,
+        // TODO: map additional domain props to Prisma fields
+      },
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.{{entity_camel}}.delete({ where: { id } });
+  }
+
+  async exists(id: string): Promise<boolean> {
+    const count = await this.prisma.{{entity_camel}}.count({ where: { id } });
+    return count > 0;
+  }
+}

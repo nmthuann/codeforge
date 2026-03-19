@@ -1,0 +1,12 @@
+package handler
+
+import "net/http"
+
+// Register{{service_pascal}}Routes mounts all {{service_pascal}} endpoints onto mux.
+// Mount point example: Register{{service_pascal}}Routes(mux, h)
+func Register{{service_pascal}}Routes(mux *http.ServeMux, h *{{service_pascal}}Handler) {
+	mux.HandleFunc("POST /{{service_snake}}s", h.Create)
+	mux.HandleFunc("GET /{{service_snake}}s", h.List)
+	mux.HandleFunc("GET /{{service_snake}}s/{id}", h.GetByID)
+	mux.HandleFunc("DELETE /{{service_snake}}s/{id}", h.Delete)
+}

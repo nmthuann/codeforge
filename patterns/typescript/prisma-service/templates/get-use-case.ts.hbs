@@ -1,0 +1,33 @@
+// ── Use Case: Get{{entity_pascal}}ById ────────────────────────────────────────
+// Layer: Application
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { {{entity_pascal}} } from "../../domain/{{entity_kebab}}.entity.js";
+import { I{{entity_pascal}}Repository } from "../../domain/{{entity_kebab}}.repository.js";
+
+export class {{entity_pascal}}NotFoundError extends Error {
+  constructor(id: string) {
+    super(`{{entity_pascal}} not found: ${id}`);
+    this.name = "{{entity_pascal}}NotFoundError";
+  }
+}
+
+export interface Get{{entity_pascal}}Input {
+  id: string;
+}
+
+export class Get{{entity_pascal}}UseCase {
+  constructor(
+    private readonly {{entity_camel}}Repository: I{{entity_pascal}}Repository
+  ) {}
+
+  async execute(input: Get{{entity_pascal}}Input): Promise<{{entity_pascal}}> {
+    const {{entity_camel}} = await this.{{entity_camel}}Repository.findById(input.id);
+
+    if (!{{entity_camel}}) {
+      throw new {{entity_pascal}}NotFoundError(input.id);
+    }
+
+    return {{entity_camel}};
+  }
+}

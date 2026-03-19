@@ -1,0 +1,31 @@
+// ── Use Case: List{{entity_pascal}}s ──────────────────────────────────────────
+// Layer: Application
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { {{entity_pascal}} } from "../../domain/{{entity_kebab}}.entity.js";
+import { I{{entity_pascal}}Repository } from "../../domain/{{entity_kebab}}.repository.js";
+
+export interface List{{entity_pascal}}sInput {
+  limit?: number;
+  offset?: number;
+}
+
+export interface List{{entity_pascal}}sOutput {
+  items: {{entity_pascal}}[];
+  total: number;
+}
+
+export class List{{entity_pascal}}sUseCase {
+  constructor(
+    private readonly {{entity_camel}}Repository: I{{entity_pascal}}Repository
+  ) {}
+
+  async execute(input: List{{entity_pascal}}sInput = {}): Promise<List{{entity_pascal}}sOutput> {
+    const items = await this.{{entity_camel}}Repository.findAll({
+      limit: input.limit ?? 20,
+      offset: input.offset ?? 0,
+    });
+
+    return { items, total: items.length };
+  }
+}

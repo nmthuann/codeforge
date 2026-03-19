@@ -1,0 +1,71 @@
+name: http-server
+language: go
+architecture: clean-architecture
+version: "1.0.0"
+author: codeforge
+description: >
+  Go Clean Architecture HTTP service.
+  Generates domain model, repository interface, service layer,
+  HTTP handler, and router using net/http standard library.
+
+variables:
+  - name: service
+    description: Service/domain name (singular noun)
+    example: Order
+    transform: PascalCase
+    required: true
+  - name: module
+    description: Go module path prefix
+    example: github.com/myorg/myapp
+    required: true
+  - name: package
+    description: Package name (lowercase, no spaces)
+    example: order
+    transform: snake_case
+    required: false
+
+structure:
+  - internal/
+  - internal/{{service_snake}}/
+  - internal/{{service_snake}}/domain/
+  - internal/{{service_snake}}/service/
+  - internal/{{service_snake}}/handler/
+  - internal/{{service_snake}}/repository/
+  - cmd/server/
+
+files:
+  - path: internal/{{service_snake}}/domain/{{service_snake}}.go
+    template: domain.go.hbs
+    description: Domain model and repository interface
+
+  - path: internal/{{service_snake}}/repository/memory.go
+    template: memory_repository.go.hbs
+    description: In-memory repository implementation
+
+  - path: internal/{{service_snake}}/service/{{service_snake}}_service.go
+    template: service.go.hbs
+    description: Business logic service layer
+
+  - path: internal/{{service_snake}}/handler/{{service_snake}}_handler.go
+    template: handler.go.hbs
+    description: HTTP handler
+
+  - path: internal/{{service_snake}}/handler/routes.go
+    template: routes.go.hbs
+    description: Route registration
+
+  - path: cmd/server/main.go
+    template: main.go.hbs
+    description: Entry point
+
+rules:
+  naming:
+    entity: PascalCase
+    file: snake_case
+    variable: camelCase
+    module: snake_case
+
+next_steps:
+  - "cd output && go mod init {{module}}"
+  - "go mod tidy"
+  - "go run cmd/server/main.go"

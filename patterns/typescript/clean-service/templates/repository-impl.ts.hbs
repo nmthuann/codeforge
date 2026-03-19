@@ -1,0 +1,47 @@
+// ── Repository Implementation: InMemory{{entity_pascal}}Repository ─────────────
+// Layer: Infrastructure (Adapter)
+// Responsibility: Implement the domain port — swap for DB adapter in prod
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { {{entity_pascal}} } from "../domain/{{entity_kebab}}.entity.js";
+import { I{{entity_pascal}}Repository, FindOptions } from "../domain/{{entity_kebab}}.repository.js";
+
+export class InMemory{{entity_pascal}}Repository implements I{{entity_pascal}}Repository {
+  private store = new Map<string, {{entity_pascal}}>();
+
+  async findById(id: string): Promise<{{entity_pascal}} | null> {
+    return this.store.get(id) ?? null;
+  }
+
+  async findAll(options: FindOptions = {}): Promise<{{entity_pascal}}[]> {
+    const all = Array.from(this.store.values());
+    const { offset = 0, limit = 20 } = options;
+    return all.slice(offset, offset + limit);
+  }
+
+  async save(entity: {{entity_pascal}}): Promise<void> {
+    this.store.set(entity.id, entity);
+  }
+
+  async update(entity: {{entity_pascal}}): Promise<void> {
+    if (!this.store.has(entity.id)) {
+      throw new Error(`{{entity_pascal}} not found: ${entity.id}`);
+    }
+    this.store.set(entity.id, entity);
+  }
+
+  async delete(id: string): Promise<void> {
+    this.store.delete(id);
+  }
+
+  async exists(id: string): Promise<boolean> {
+    return this.store.has(id);
+  }
+}
+
+// ── TODO: Replace with real DB adapter ───────────────────────
+//
+// export class Prisma{{entity_pascal}}Repository implements I{{entity_pascal}}Repository {
+//   constructor(private readonly prisma: PrismaClient) {}
+//   ...
+// }

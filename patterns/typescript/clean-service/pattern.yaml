@@ -1,0 +1,87 @@
+name: clean-service
+language: typescript
+architecture: clean-architecture
+version: "1.0.0"
+author: codeforge
+description: >
+  TypeScript Clean Architecture service module.
+  Generates domain entity, use-cases, repository interface,
+  HTTP controller, and dependency wiring.
+
+variables:
+  - name: entity
+    description: Domain entity name (singular)
+    example: User
+    transform: PascalCase
+    required: true
+  - name: module
+    description: Module/feature name (used for directory)
+    example: auth
+    transform: kebab-case
+    required: true
+  - name: description
+    description: Brief description of what this service does
+    example: Manages user accounts and authentication
+    required: false
+
+structure:
+  - src/
+  - src/{{module_kebab}}/
+  - src/{{module_kebab}}/domain/
+  - src/{{module_kebab}}/application/use-cases/
+  - src/{{module_kebab}}/infrastructure/
+  - src/{{module_kebab}}/interfaces/http/
+
+files:
+  - path: src/{{module_kebab}}/domain/{{entity_kebab}}.entity.ts
+    template: entity.ts.hbs
+    description: Domain entity with business logic
+
+  - path: src/{{module_kebab}}/domain/{{entity_kebab}}.repository.ts
+    template: repository-interface.ts.hbs
+    description: Repository interface (port)
+
+  - path: src/{{module_kebab}}/application/use-cases/create-{{entity_kebab}}.use-case.ts
+    template: create-use-case.ts.hbs
+    description: Create entity use-case
+
+  - path: src/{{module_kebab}}/application/use-cases/get-{{entity_kebab}}.use-case.ts
+    template: get-use-case.ts.hbs
+    description: Get entity by ID use-case
+
+  - path: src/{{module_kebab}}/application/use-cases/list-{{entity_kebab}}s.use-case.ts
+    template: list-use-case.ts.hbs
+    description: List entities use-case
+
+  - path: src/{{module_kebab}}/infrastructure/{{entity_kebab}}.repository.impl.ts
+    template: repository-impl.ts.hbs
+    description: Repository implementation (adapter)
+
+  - path: src/{{module_kebab}}/interfaces/http/{{entity_kebab}}.controller.ts
+    template: controller.ts.hbs
+    description: HTTP controller
+
+  - path: src/{{module_kebab}}/interfaces/http/{{entity_kebab}}.routes.ts
+    template: routes.ts.hbs
+    description: Express routes
+
+  - path: src/{{module_kebab}}/{{module_kebab}}.module.ts
+    template: module.ts.hbs
+    description: Module wiring / DI container
+
+rules:
+  naming:
+    entity: PascalCase
+    file: kebab-case
+    variable: camelCase
+    module: kebab-case
+  dependencies:
+    - express
+    - reflect-metadata
+  devDependencies:
+    - "@types/express"
+
+next_steps:
+  - "cd output && npm install"
+  - "Import the module in your app.ts: import { OrderModule } from './orders/orders.module.js'"
+  - "Register routes: app.use('/orders', OrderModule.router)"

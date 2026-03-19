@@ -1,0 +1,31 @@
+// ── Use Case: Create{{entity_pascal}} ─────────────────────────────────────────
+// Layer: Application
+// Responsibility: Orchestrate domain logic for creating a {{entity_pascal}}
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { {{entity_pascal}} } from "../../domain/{{entity_kebab}}.entity.js";
+import { I{{entity_pascal}}Repository } from "../../domain/{{entity_kebab}}.repository.js";
+
+export interface Create{{entity_pascal}}Input {
+  // TODO: Define input fields
+}
+
+export interface Create{{entity_pascal}}Output {
+  id: string;
+}
+
+export class Create{{entity_pascal}}UseCase {
+  constructor(
+    private readonly {{entity_camel}}Repository: I{{entity_pascal}}Repository
+  ) {}
+
+  async execute(input: Create{{entity_pascal}}Input): Promise<Create{{entity_pascal}}Output> {
+    const {{entity_camel}} = {{entity_pascal}}.create({
+      ...input,
+    });
+
+    await this.{{entity_camel}}Repository.save({{entity_camel}});
+
+    return { id: {{entity_camel}}.id };
+  }
+}

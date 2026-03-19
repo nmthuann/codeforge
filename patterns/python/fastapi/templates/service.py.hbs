@@ -1,0 +1,30 @@
+"""
+{{entity_pascal}} service — orchestrates business logic.
+Layer: Application
+"""
+from __future__ import annotations
+
+from ..domain.models import {{entity_pascal}}, Create{{entity_pascal}}Request
+from ..domain.repository import I{{entity_pascal}}Repository, {{entity_pascal}}NotFoundError
+
+
+class {{entity_pascal}}Service:
+    def __init__(self, repo: I{{entity_pascal}}Repository) -> None:
+        self._repo = repo
+
+    async def create(self, data: Create{{entity_pascal}}Request) -> {{entity_pascal}}:
+        entity = {{entity_pascal}}(**data.model_dump())
+        await self._repo.save(entity)
+        return entity
+
+    async def get_by_id(self, id: str) -> {{entity_pascal}}:
+        entity = await self._repo.find_by_id(id)
+        if entity is None:
+            raise {{entity_pascal}}NotFoundError(id)
+        return entity
+
+    async def list(self, limit: int = 20, offset: int = 0) -> list[{{entity_pascal}}]:
+        return await self._repo.find_all(limit=limit, offset=offset)
+
+    async def delete(self, id: str) -> None:
+        await self._repo.delete(id)

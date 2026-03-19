@@ -1,0 +1,75 @@
+name: fastapi
+language: python
+architecture: clean-architecture
+version: "1.0.0"
+author: codeforge
+description: >
+  Python FastAPI service with Clean Architecture.
+  Generates Pydantic models, repository interface,
+  service layer, and FastAPI router with async support.
+
+variables:
+  - name: entity
+    description: Domain entity name (singular)
+    example: Product
+    transform: PascalCase
+    required: true
+  - name: module
+    description: Module/feature name (used as package directory)
+    example: catalog
+    transform: snake_case
+    required: true
+
+structure:
+  - app/
+  - app/{{module_snake}}/
+  - app/{{module_snake}}/domain/
+  - app/{{module_snake}}/service/
+  - app/{{module_snake}}/repository/
+  - app/{{module_snake}}/router/
+
+files:
+  - path: app/{{module_snake}}/domain/models.py
+    template: models.py.hbs
+    description: Pydantic domain models
+
+  - path: app/{{module_snake}}/domain/repository.py
+    template: repository_interface.py.hbs
+    description: Repository abstract interface
+
+  - path: app/{{module_snake}}/repository/memory.py
+    template: memory_repository.py.hbs
+    description: In-memory repository implementation
+
+  - path: app/{{module_snake}}/service/{{module_snake}}_service.py
+    template: service.py.hbs
+    description: Business logic service
+
+  - path: app/{{module_snake}}/router/{{module_snake}}_router.py
+    template: router.py.hbs
+    description: FastAPI router
+
+  - path: app/{{module_snake}}/__init__.py
+    template: init.py.hbs
+    description: Module init
+
+  - path: app/main.py
+    template: main.py.hbs
+    description: FastAPI app entry point
+
+  - path: requirements.txt
+    template: requirements.txt.hbs
+    description: Python dependencies
+
+rules:
+  naming:
+    entity: PascalCase
+    file: snake_case
+    variable: snake_case
+    module: snake_case
+
+next_steps:
+  - "cd output && python -m venv .venv && source .venv/bin/activate"
+  - "pip install -r requirements.txt"
+  - "uvicorn app.main:app --reload"
+  - "Open http://localhost:8000/docs for Swagger UI"

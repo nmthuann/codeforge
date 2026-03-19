@@ -1,0 +1,105 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"gorm.io/gorm"
+
+	"{{module}}/internal/{{service_snake}}/domain"
+)
+
+// ── GORM model (infrastructure) ───────────────────────────────
+// Keep this separate from the domain model — GORM tags belong
+// in the infrastructure layer, not in your domain.
+
+type {{service_pascal}}Record struct {
+	ID        string    `gorm:"primarykey;type:uuid;default:gen_random_uuid()"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	// TODO: Add your fields here (mirror domain.{{service_pascal}})
+}
+
+func ({{service_pascal}}Record) TableName() string { return "{{service_snake}}s" }
+
+// ── Mapper ────────────────────────────────────────────────────
+
+func toDomain(r *{{service_pascal}}Record) *domain.{{service_pascal}} {
+	return &domain.{{service_pascal}}{
+		ID:        r.ID,
+		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
+	}
+}
+
+func toRecord(d *domain.{{service_pascal}}) *{{service_pascal}}Record {
+	return &{{service_pascal}}Record{
+		ID:        d.ID,
+		CreatedAt: d.CreatedAt,
+		UpdatedAt: d.UpdatedAt,
+	}
+}
+
+// ── GORM{{service_pascal}}Repository ───────────────────────────────────────────
+
+type GORM{{service_pascal}}Repository struct {
+	db *gorm.DB
+}
+
+func NewGORM{{service_pascal}}Repository(db *gorm.DB) *GORM{{service_pascal}}Repository {
+	return &GORM{{service_pascal}}Repository{db: db}
+}
+
+// AutoMigrate creates/updates the table. Call once at startup.
+func (r *GORM{{service_pascal}}Repository) AutoMigrate() error {
+	return r.db.AutoMigrate(&{{service_pascal}}Record{})
+}
+
+func (r *GORM{{service_pascal}}Repository) FindByID(ctx context.Context, id string) (*domain.{{service_pascal}}, error) {
+	var rec {{service_pascal}}Record
+	if err := r.db.WithContext(ctx).First(&rec, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, &domain.NotFoundError{ID: id}
+		}
+		return nil, err
+	}
+	return toDomain(&rec), nil
+}
+
+func (r *GORM{{service_pascal}}Repository) FindAll(ctx context.Context, limit, offset int) ([]*domain.{{service_pascal}}, error) {
+	var records []{{service_pascal}}Record
+	if err := r.db.WithContext(ctx).
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&records).Error; err != nil {
+		return nil, err
+	}
+	result := make([]*domain.{{service_pascal}}, len(records))
+	for i := range records {
+		result[i] = toDomain(&records[i])
+	}
+	return result, nil
+}
+
+func (r *GORM{{service_pascal}}Repository) Save(ctx context.Context, entity *domain.{{service_pascal}}) error {
+	rec := toRecord(entity)
+	return r.db.WithContext(ctx).Create(rec).Error
+}
+
+func (r *GORM{{service_pascal}}Repository) Update(ctx context.Context, entity *domain.{{service_pascal}}) error {
+	rec := toRecord(entity)
+	result := r.db.WithContext(ctx).Save(rec)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return &domain.NotFoundError{ID: entity.ID}
+	}
+	return nil
+}
+
+func (r *GORM{{service_pascal}}Repository) Delete(ctx context.Context, id string) error {
+	return r.db.WithContext(ctx).Delete(&{{service_pascal}}Record{}, "id = ?", id).Error
+}

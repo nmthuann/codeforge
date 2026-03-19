@@ -1,0 +1,18 @@
+// ── Add this to your prisma/schema.prisma ────────────────────
+// Copy the model block below into your existing schema.prisma file
+// then run: npx prisma migrate dev --name init_{{entity_kebab}}
+// ─────────────────────────────────────────────────────────────
+
+model {{entity_pascal}} {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // TODO: Add your domain fields here
+  // Example:
+  // name      String
+  // email     String   @unique
+  // status    String   @default("active")
+
+  @@map("{{entity_snake}}s")
+}

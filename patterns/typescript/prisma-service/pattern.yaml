@@ -1,0 +1,71 @@
+name: prisma-service
+language: typescript
+architecture: clean-architecture
+version: "1.0.0"
+author: codeforge
+description: >
+  TypeScript Clean Architecture service with Prisma ORM.
+  Generates domain entity, Prisma repository implementation,
+  use-cases, controller, and schema migration snippet.
+
+variables:
+  - name: entity
+    description: Domain entity name (singular)
+    example: User
+    transform: PascalCase
+    required: true
+  - name: module
+    description: Module/feature name
+    example: auth
+    transform: kebab-case
+    required: true
+
+files:
+  - path: src/{{module_kebab}}/domain/{{entity_kebab}}.entity.ts
+    template: entity.ts.hbs
+    description: Domain entity
+
+  - path: src/{{module_kebab}}/domain/{{entity_kebab}}.repository.ts
+    template: repository-interface.ts.hbs
+    description: Repository interface (port)
+
+  - path: src/{{module_kebab}}/infrastructure/{{entity_kebab}}.prisma-repository.ts
+    template: prisma-repository.ts.hbs
+    description: Prisma repository implementation
+
+  - path: src/{{module_kebab}}/application/use-cases/create-{{entity_kebab}}.use-case.ts
+    template: create-use-case.ts.hbs
+    description: Create entity use-case
+
+  - path: src/{{module_kebab}}/application/use-cases/get-{{entity_kebab}}.use-case.ts
+    template: get-use-case.ts.hbs
+    description: Get entity by ID use-case
+
+  - path: src/{{module_kebab}}/interfaces/http/{{entity_kebab}}.controller.ts
+    template: controller.ts.hbs
+    description: HTTP controller
+
+  - path: src/{{module_kebab}}/{{module_kebab}}.module.ts
+    template: module.ts.hbs
+    description: Module DI wiring
+
+  - path: prisma/schema-{{entity_kebab}}.prisma
+    template: schema.prisma.hbs
+    description: Prisma schema snippet
+
+rules:
+  naming:
+    entity: PascalCase
+    file: kebab-case
+    variable: camelCase
+    module: kebab-case
+  dependencies:
+    - "@prisma/client"
+  devDependencies:
+    - "prisma"
+
+next_steps:
+  - "npm install @prisma/client prisma"
+  - "Copy the schema snippet into your prisma/schema.prisma"
+  - "npx prisma migrate dev --name init_{{entity_kebab}}"
+  - "npx prisma generate"

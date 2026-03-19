@@ -1,0 +1,57 @@
+// ── Domain Entity: {{entity_pascal}} ──────────────────────────────────────────
+// Layer: Domain
+// Responsibility: Core business entity — zero external dependencies
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface {{entity_pascal}}Props {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export class {{entity_pascal}} {
+  readonly id: string;
+  readonly createdAt: Date;
+  private _updatedAt: Date;
+
+  private constructor(props: {{entity_pascal}}Props) {
+    this.id = props.id;
+    this.createdAt = props.createdAt;
+    this._updatedAt = props.updatedAt;
+  }
+
+  // ── Factory ─────────────────────────────────────────────────
+
+  static create(props: Omit<{{entity_pascal}}Props, "id" | "createdAt" | "updatedAt">): {{entity_pascal}} {
+    return new {{entity_pascal}}({
+      id: crypto.randomUUID(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...props,
+    });
+  }
+
+  static reconstitute(props: {{entity_pascal}}Props): {{entity_pascal}} {
+    return new {{entity_pascal}}(props);
+  }
+
+  // ── Getters ─────────────────────────────────────────────────
+
+  get updatedAt(): Date {
+    return this._updatedAt;
+  }
+
+  // ── Business rules ───────────────────────────────────────────
+
+  // TODO: Add domain methods and invariant guards
+
+  // ── Serialization ────────────────────────────────────────────
+
+  toJSON(): {{entity_pascal}}Props {
+    return {
+      id: this.id,
+      createdAt: this.createdAt,
+      updatedAt: this._updatedAt,
+    };
+  }
+}

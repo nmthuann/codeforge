@@ -1,0 +1,63 @@
+package main
+
+import (
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+
+	"{{module}}/internal/{{service_snake}}/handler"
+	"{{module}}/internal/{{service_snake}}/repository"
+	"{{module}}/internal/{{service_snake}}/service"
+)
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
+
+	// ── Database ──────────────────────────────────────────────
+	dsn := os.Getenv("DATABASE_URL")
+	if dsn == "" {
+		dsn = "host=localhost user=postgres password=postgres dbname=app port=5432 sslmode=disable"
+	}
+
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+		Logger: logger.Default.LogMode(logger.Info),
+	})
+	if err != nil {
+		slog.Error("failed to connect to database", "err", err)
+		os.Exit(1)
+	}
+	slog.Info("database connected")
+
+	// ── Wire dependencies ─────────────────────────────────────
+	repo := repository.NewGORM{{service_pascal}}Repository(db)
+	if err := repo.AutoMigrate(); err != nil {
+		slog.Error("migration failed", "err", err)
+		os.Exit(1)
+	}
+
+	svc := service.New{{service_pascal}}Service(repo)
+	h := handler.New{{service_pascal}}Handler(svc)
+
+	// ── Routes ────────────────────────────────────────────────
+	mux := http.NewServeMux()
+	handler.Register{{service_pascal}}Routes(mux, h)
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, `{"status":"ok"}`)
+	})
+
+	// ── Start ─────────────────────────────────────────────────
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	slog.Info("server starting", "addr", ":"+port)
+	if err := http.ListenAndServe(":"+port, mux); err != nil {
+		slog.Error("server failed", "err", err)
+		os.Exit(1)
+	}
+}

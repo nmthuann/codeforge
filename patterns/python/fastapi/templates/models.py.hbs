@@ -1,0 +1,56 @@
+"""
+Domain models for {{entity_pascal}}.
+Layer: Domain — no framework dependencies, pure Python + Pydantic.
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Optional
+
+from pydantic import BaseModel, Field
+
+
+def _now() -> datetime:
+    return datetime.now(tz=timezone.utc)
+
+
+def _new_id() -> str:
+    return str(uuid.uuid4())
+
+
+# ── Domain model ──────────────────────────────────────────────
+
+class {{entity_pascal}}(BaseModel):
+    """Core domain entity for {{entity_pascal}}."""
+
+    id: str = Field(default_factory=_new_id)
+    created_at: datetime = Field(default_factory=_now)
+    updated_at: datetime = Field(default_factory=_now)
+    # TODO: Add domain fields
+
+    model_config = {"frozen": False}
+
+    def touch(self) -> None:
+        """Update the `updated_at` timestamp."""
+        self.updated_at = _now()
+
+
+# ── Request / Response schemas (API layer uses these) ─────────
+
+class Create{{entity_pascal}}Request(BaseModel):
+    """Input schema for creating a {{entity_pascal}}."""
+    # TODO: Add request fields
+    pass
+
+
+class {{entity_pascal}}Response(BaseModel):
+    """Output schema returned to clients."""
+    id: str
+    created_at: datetime
+    updated_at: datetime
+    # TODO: Mirror domain fields
+
+    @classmethod
+    def from_domain(cls, entity: {{entity_pascal}}) -> "{{entity_pascal}}Response":
+        return cls(**entity.model_dump())

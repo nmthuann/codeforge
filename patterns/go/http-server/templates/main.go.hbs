@@ -1,0 +1,44 @@
+package main
+
+import (
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+
+	"{{module}}/internal/{{service_snake}}/handler"
+	"{{module}}/internal/{{service_snake}}/repository"
+	"{{module}}/internal/{{service_snake}}/service"
+)
+
+func main() {
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
+
+	// ── Wire dependencies ─────────────────────────────────────
+	repo := repository.NewMemory{{service_pascal}}Repository()
+	svc := service.New{{service_pascal}}Service(repo)
+	h := handler.New{{service_pascal}}Handler(svc)
+
+	// ── Register routes ───────────────────────────────────────
+	mux := http.NewServeMux()
+	handler.Register{{service_pascal}}Routes(mux, h)
+
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintln(w, `{"status":"ok"}`)
+	})
+
+	// ── Start server ──────────────────────────────────────────
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	addr := ":" + port
+
+	slog.Info("server starting", "addr", addr)
+	if err := http.ListenAndServe(addr, mux); err != nil {
+		slog.Error("server failed", "err", err)
+		os.Exit(1)
+	}
+}

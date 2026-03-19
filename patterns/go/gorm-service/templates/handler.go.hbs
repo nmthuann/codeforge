@@ -1,0 +1,79 @@
+package handler
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+
+	"{{module}}/internal/{{service_snake}}/domain"
+	"{{module}}/internal/{{service_snake}}/service"
+)
+
+type {{service_pascal}}Handler struct {
+	svc *service.{{service_pascal}}Service
+}
+
+func New{{service_pascal}}Handler(svc *service.{{service_pascal}}Service) *{{service_pascal}}Handler {
+	return &{{service_pascal}}Handler{svc: svc}
+}
+
+// POST /{{service_snake}}s
+func (h *{{service_pascal}}Handler) Create(w http.ResponseWriter, r *http.Request) {
+	entity, err := h.svc.Create(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"data": entity})
+}
+
+// GET /{{service_snake}}s/:id
+func (h *{{service_pascal}}Handler) GetByID(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	entity, err := h.svc.GetByID(r.Context(), id)
+	if err != nil {
+		var nfe *domain.NotFoundError
+		if errors.As(err, &nfe) {
+			writeError(w, http.StatusNotFound, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"data": entity})
+}
+
+// GET /{{service_snake}}s
+func (h *{{service_pascal}}Handler) List(w http.ResponseWriter, r *http.Request) {
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+	items, err := h.svc.List(r.Context(), limit, offset)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"data": items, "total": len(items)})
+}
+
+// DELETE /{{service_snake}}s/:id
+func (h *{{service_pascal}}Handler) Delete(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := h.svc.Delete(r.Context(), id); err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// ── helpers ───────────────────────────────────────────────────
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]string{"error": msg})
+}
